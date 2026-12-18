@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagramas UML Oficiales — 9 Patrones GoF (Offline)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #57606a;
+    --creational: #0969da;
+    --structural: #1a7f37;
+    --behavioral: #8250df;
+    --accent: #0969da;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: #161b22;
+    color: #f0f6fc;
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button.btn {
+    border: 1px solid #30363d;
+    background: #21262d;
+    color: #f0f6fc;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  button.btn:hover { background: #30363d; }
+  button.btn.active { background: #1f6feb; border-color: #388bfd; }
+  button.btn-mode {
+    background: #238636;
+    border-color: #2ea043;
+  }
+  button.btn-mode.exam-on {
+    background: #d29922;
+    border-color: #e3b341;
+    color: #161b22;
+    font-weight: 700;
+  }
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .quick-nav a {
+    color: #c9d1d9;
+    text-decoration: none;
+    font-size: 0.8rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #21262d;
+    border: 1px solid #30363d;
+  }
+  .quick-nav a:hover { background: #30363d; color: #fff; }
+
+  main {
+    max-width: 1120px;
+    margin: 20px auto 48px;
+    padding: 0 18px;
+  }
+  .legend {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .legend-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .card.hidden { display: none; }
+  .card-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #fafbfc;
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .badge.creacional { background: var(--creational); }
+  .badge.estructural { background: var(--structural); }
+  .badge.comportamiento { background: var(--behavioral); }
+  .folder-tag {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: #eaeef2;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .uml-wrap {
+    padding: 18px;
+    background: #ffffff;
+    overflow-x: auto;
+    display: flex;
+    justify-content: center;
+  }
+  .uml-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  .uml-box { fill: #ffffff; stroke: #24292f; stroke-width: 1.6; }
+  .uml-head { fill: #f6f8fa; stroke: #24292f; stroke-width: 1.6; }
+  .uml-head-iface { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.6; }
+  .uml-head-abs { fill: #fbefff; stroke: #8250df; stroke-width: 1.6; }
+  .uml-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+  .uml-title.italic { font-style: italic; }
+  .uml-stereo { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5px; fill: #57606a; text-anchor: middle; }
+  .uml-member { font-family: Consolas, "Courier New", monospace; font-size: 11.5px; fill: #24292f; }
+  .uml-member.italic { font-style: italic; }
+  .uml-line { stroke: #24292f; stroke-width: 1.5; fill: none; }
+  .uml-dash { stroke: #24292f; stroke-width: 1.5; stroke-dasharray: 6,4; fill: none; }
+  .uml-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; fill: #57606a; }
+
+  .notes {
+    border-top: 1px solid var(--border);
+    padding: 14px 20px 18px;
+    background: #fcfdff;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px 18px;
+    font-size: 0.88rem;
+  }
+  body.exam-mode .notes { display: none; }
+  .note-block h3 {
+    margin: 0 0 4px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .note-block p { margin: 0; }
+  .note-block code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #eaeef2;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.83rem;
+  }
+  @media print {
+    header { position: static; }
+    .controls, .quick-nav { display: none; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Definiciones globales de flechas UML 2.5 estándar -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Flecha triangular vacía (Herencia / Implementación) -->
+    <marker id="uml-triangle" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    </marker>
+    <!-- Flecha abierta (Dependencia / Navegabilidad) -->
+    <marker id="uml-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#24292f" stroke-width="1.5"/>
+    </marker>
+    <!-- Rombo blanco (Agregación) -->
+    <marker id="uml-agg" viewBox="0 0 18 12" refX="1" refY="6" markerWidth="14" markerHeight="10" orient="auto">
+      <path d="M 1 6 L 9 1 L 17 6 L 9 11 z" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+    </marker>
+    <!-- Rombo negro (Composición) -->
+    <marker id="uml-comp" viewBox="0 0 18 12" refX="1" refY="6" markerWidth="14" markerHeight="10" orient="auto">
+      <path d="M 1 6 L 9 1 L 17 6 L 9 11 z" fill="#24292f" stroke="#24292f" stroke-width="1.5"/>
+    </marker>
+  </defs>
+</svg>
+
+<header>
+  <div class="header-top">
+    <h1>Diagramas UML Estándar — 9 Patrones GoF (100% Offline)</h1>
+    <div class="controls">
+      <button class="btn active" onclick="filterCat('all', this)">Todos (9)</button>
+      <button class="btn" onclick="filterCat('creacional', this)">Creacionales (3)</button>
+      <button class="btn" onclick="filterCat('estructural', this)">Estructurales (3)</button>
+      <button class="btn" onclick="filterCat('comportamiento', this)">Comportamiento (3)</button>
+      <button id="modeBtn" class="btn btn-mode" onclick="toggleExamMode()">Modo Examen (Solo UML)</button>
+    </div>
+  </div>
+  <nav class="quick-nav">
+    <a href="#factory">1. Factory Method</a>
+    <a href="#builder">2. Builder</a>
+    <a href="#prototype">3. Prototype</a>
+    <a href="#adapter">4. Adapter</a>
+    <a href="#proxy">5. Proxy</a>
+    <a href="#decorator">6. Decorator</a>
+    <a href="#observer">7. Observer</a>
+    <a href="#strategy">8. Strategy</a>
+    <a href="#state">9. State</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Leyenda UML 2.5 oficial -->
+  <section class="legend">
+    <span class="legend-title">Simbología UML 2.5 Oficial</span>
+    <div class="legend-items">
+      <div class="legend-item">
+        <svg width="56" height="16"><line x1="2" y1="8" x2="50" y2="8" class="uml-dash" marker-end="url(#uml-triangle)"/></svg>
+        <span><strong>Implementa</strong> (interfaz)</span>
+      </div>
+      <div class="legend-item">
+        <svg width="56" height="16"><line x1="2" y1="8" x2="50" y2="8" class="uml-line" marker-end="url(#uml-triangle)"/></svg>
+        <span><strong>Hereda</strong> (<code>extends</code>)</span>
+      </div>
+      <div class="legend-item">
+        <svg width="56" height="16"><line x1="4" y1="8" x2="52" y2="8" class="uml-line" marker-start="url(#uml-agg)" marker-end="url(#uml-open)"/></svg>
+        <span><strong>Agregación</strong> (referencia / lista)</span>
+      </div>
+      <div class="legend-item">
+        <svg width="56" height="16"><line x1="2" y1="8" x2="50" y2="8" class="uml-dash" marker-end="url(#uml-open)"/></svg>
+        <span><strong>Dependencia</strong> (<code>«creates»</code>)</span>
+      </div>
+      <div class="legend-item">
+        <span><code>+</code> public · <code>#</code> protected · <code>-</code> private · <code>~</code> package</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 1. FACTORY METHOD ==================== -->
+  <article id="factory" class="card" data-cat="creacional">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge creacional">Creacional</span>
+        <h2>1. Factory Method</h2>
+      </div>
+      <span class="folder-tag">Patrones-Estudio/FactoryMethod</span>
+    </div>
+    <div class="uml-wrap">
+      <svg viewBox="0 0 820 280" width="820" height="280">
+        <!-- Logistica (abstract) -->
+        <rect x="65" y="18" width="260" height="44" class="uml-head-abs"/>
+        <text x="195" y="34" class="uml-stereo">«abstract»</text>
+        <text x="195" y="52" class="uml-title italic">Logistica</text>
+        <rect x="65" y="62" width="260" height="50" class="uml-box"/>
+        <text x="77" y="81" class="uml-member">+planificarEntrega(): void</text>
+        <text x="77" y="100" class="uml-member italic">#crearTransporte(): Transporte</text>
+
+        <!-- Transporte (interface) -->
+        <rect x="520" y="18" width="220" height="44" class="uml-head-iface"/>
+        <text x="630" y="34" class="uml-stereo">«interface»</text>
+        <text x="630" y="52" class="uml-title italic">Transporte</text>
+        <rect x="520" y="62" width="220" height="36" class="uml-box"/>
+        <text x="532" y="85" class="uml-member">+entregar(): void</text>
+
+        <!-- LogisticaTerrestre -->
+        <rect x="16" y="185" width="185" height="30" class="uml-head"/>
+        <text x="108" y="205" class="uml-title">LogisticaTerrestre</text>
+        <rect x="16" y="215" width="185" height="38" class="uml-box"/>
+        <text x="26" y="238" class="uml-member">#crearTransporte(): Tr.</text>
+
+        <!-- LogisticaMaritima -->
+        <rect x="218" y="185" width="185" height="30" class="uml-head"/>
+        <text x="310" y="205" class="uml-title">LogisticaMaritima</text>
+        <rect x="218" y="215" width="185" height="38" class="uml-box"/>
+        <text x="228" y="238" class="uml-member">#crearTransporte(): Tr.</text>
+
+        <!-- Camion -->
+        <rect x="465" y="185" width="155" height="30" class="uml-head"/>
+        <text x="542" y="205" class="uml-title">Camion</text>
+        <rect x="465" y="215" width="155" height="38" class="uml-box"/>
+        <text x="477" y="238" class="uml-member">+entregar(): void</text>
+
+        <!-- Barco -->
+        <rect x="645" y="185" width="155" height="30" class="uml-head"/>
+        <text x="722" y="205" class="uml-title">Barco</text>
+        <rect x="645" y="215" width="155" height="38" class="uml-box"/>
+        <text x="657" y="238" class="uml-member">+entregar(): void</text>
+
+        <!-- Dependencia Logistica ..> Transporte -->
+        <line x1="325" y1="62" x2="518" y2="62" class="uml-dash" marker-end="url(#uml-open)"/>
+        <text x="422" y="53" class="uml-label" text-anchor="middle">«creates»</text>
+
+        <!-- Herencia Logistica -->
+        <polyline points="108,185 108,150 195,150 195,114" class="uml-line" marker-end="url(#uml-triangle)"/>
+        <polyline points="310,185 310,150 195,150" class="uml-line"/>
+
+        <!-- Implementacion Transporte -->
+        <polyline points="542,185 542,150 630,150 630,100" class="uml-dash" marker-end="url(#uml-triangle)"/>
+        <polyline points="722,185 722,150 630,150" class="uml-dash"/>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note-block"><h3>Partes oficiales (GoF)</h3><p><strong>Producto:</strong> <code>Transporte</code> · <strong>Productos Concretos:</strong> <code>Camion</code>, <code>Barco</code> · <strong>Creador:</strong> <code>Logistica</code> · <strong>Creadores Concretos (hacen <code>new</code>):</strong> <code>LogisticaTerrestre</code>, <code>LogisticaMaritima</code>.</p></div>
+      <div class="note-block"><h3>Problema</h3><p>Evita acoplar <code>Logistica</code> a clases concretas con <code>new Camion()</code> / <code>new Barco()</code> dentro de <code>if/switch</code>.</p></div>
+      <div class="note-block"><h3>Pros y Contras</h3><p><strong>+</strong> Desacopla creación de uso; fácil sumar transportes.<br><strong>-</strong> Crece la cantidad de subclases creadoras.</p></div>
+      <div class="note-block"><h3>SOLID en código</h3><p><strong>OCP</strong> (nuevos transportes sin tocar <code>Logistica</code>), <strong>SRP</strong> (creación separada del uso), <strong>DIP</strong> (depende de <code>Transporte</code>).</p></div>
+      <div class="note-block"><h3>Cambio en vivo</h3><p>Agregar transporte aéreo: crear <code>Avion implements Transporte</code> y <code>LogisticaAerea extends Logistica</code>.</p></div>
+    </div>
+  </article>
+
+  <!-- ==================== 2. BUILDER ==================== -->
+  <article id="builder" class="card" data-cat="creacional">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge creacional">Creacional</span>
+        <h2>2. Builder</h2>
+      </div>
+      <span class="folder-tag">Patrones-Estudio/Builder</span>
+    </div>
+    <div class="uml-wrap">
+      <svg viewBox="0 0 760 220" width="760" height="220">
+        <!-- ComputadoraBuilder -->
+        <rect x="20" y="18" width="320" height="30" class="uml-head"/>
+        <text x="180" y="38" class="uml-title">ComputadoraBuilder</text>
+        <rect x="20" y="48" width="320" height="72" class="uml-box"/>
+        <text x="32" y="66" class="uml-member">-cpu: String</text>
+        <text x="32" y="82" class="uml-member">-ram: int</text>
+        <text x="32" y="98" class="uml-member">-gpu: String = "Integrada"</text>
+        <text x="32" y="114" class="uml-member">-ssd: int = 256</text>
+        <rect x="20" y="120" width="320" height="82" class="uml-box"/>
+        <text x="32" y="138" class="uml-member">+ComputadoraBuilder(String, int)</text>
+        <text x="32" y="155" class="uml-member">+conGpu(String): ComputadoraBuilder</text>
+        <text x="32" y="172" class="uml-member">+conSsd(int): ComputadoraBuilder</text>
+        <text x="32" y="189" class="uml-member">+build(): Computadora</text>
+
+        <!-- Computadora -->
+        <rect x="455" y="28" width="285" height="30" class="uml-head"/>
+        <text x="597" y="48" class="uml-title">Computadora</text>
+        <rect x="455" y="58" width="285" height="72" class="uml-box"/>
+        <text x="467" y="76" class="uml-member">-cpu: String</text>
+        <text x="467" y="92" class="uml-member">-ram: int</text>
+        <text x="467" y="108" class="uml-member">-gpu: String</text>
+        <text x="467" y="124" class="uml-member">-ssd: int</text>
+        <rect x="455" y="130" width="285" height="50" class="uml-box"/>
+        <text x="467" y="149" class="uml-member">~Computadora(String,int,String,int)</text>
+        <text x="467" y="168" class="uml-member">+toString(): String</text>
+
+        <!-- Dependencia <<creates>> -->
+        <line x1="340" y1="110" x2="453" y2="110" class="uml-dash" marker-end="url(#uml-open)"/>
+        <text x="396" y="100" class="uml-label" text-anchor="middle">«creates»</text>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note-block"><h3>Partes oficiales (GoF)</h3><p><strong>Producto:</strong> <code>Computadora</code> (objeto final inmutable) · <strong>Builder:</strong> <code>ComputadoraBuilder</code> (pasos encadenables <code>return this</code> + <code>build()</code>) · <strong>Director <em>(opcional)</em>:</strong> arma presets fijos.</p></div>
+      <div class="note-block"><h3>Problema</h3><p>Evita constructores gigantes ("telescópicos") con muchos parámetros opcionales y <code>null</code>.</p></div>
+      <div class="note-block"><h3>Pros y Contras</h3><p><strong>+</strong> Construcción fluida paso a paso; objeto final inmutable (<code>final</code>).<br><strong>-</strong> Repite atributos entre producto y builder.</p></div>
+      <div class="note-block"><h3>SOLID en código</h3><p><strong>SRP</strong> (separa armado paso a paso de la representación del producto). <em>(Si se quisiera OCP estricto, se agrega una interfaz <code>Builder</code> con múltiples builders concretos).</em></p></div>
+      <div class="note-block"><h3>Cambio en vivo</h3><p>Agregar <code>refrigeracionLiquida</code>: sumar atributo + método <code>conRefrigeracion(boolean)</code> (3 líneas) o un <code>Director</code>.</p></div>
+    </div>
+  </article>
+
+  <!-- ==================== 3. PROTOTYPE ==================== -->
+  <article id="prototype" class="card" data-cat="creacional">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge creacional">Creacional</span>
+        <h2>3. Prototype</h2>
+      </div>
+      <span class="folder-tag">Patrones-Estudio/Prototype</span>
+    </div>
+    <div class="uml-wrap">
+      <svg viewBox="0 0 780 265" width="780" height="265">
+        <!-- Prototipo<T> -->
+        <rect x="445" y="16" width="230" height="44" class="uml-head-iface"/>
+        <text x="560" y="32" class="uml-stereo">«interface»</text>
+        <text x="560" y="50" class="uml-title italic">Prototipo&lt;T&gt;</text>
+        <rect x="445" y="60" width="230" height="34" class="uml-box"/>
+        <text x="458" y="81" class="uml-member">+clonar(): T</text>
+
+        <!-- RegistroEnemigos -->
+        <rect x="20" y="128" width="285" height="30" class="uml-head"/>
+        <text x="162" y="148" class="uml-title">RegistroEnemigos</text>
+        <rect x="20" y="158" width="285" height="32" class="uml-box"/>
+        <text x="32" y="178" class="uml-member">-catalogo: Map&lt;String, Enemigo&gt;</text>
+        <rect x="20" y="190" width="285" height="52" class="uml-box"/>
+        <text x="32" y="210" class="uml-member">+registrar(String, Enemigo): void</text>
+        <text x="32" y="229" class="uml-member">+obtenerClon(String): Enemigo</text>
+
+        <!-- Enemigo -->
+        <rect x="430" y="128" width="265" height="30" class="uml-head"/>
+        <text x="562" y="148" class="uml-title">Enemigo</text>
+        <rect x="430" y="158" width="265" height="48" class="uml-box"/>
+        <text x="442" y="174" class="uml-member">-tipo: String | -vida: int</text>
+        <text x="442" y="192" class="uml-member">-x: int</text>
+        <rect x="430" y="206" width="265" height="50" class="uml-box"/>
+        <text x="442" y="224" class="uml-member">+Enemigo(Enemigo) // copia</text>
+        <text x="442" y="242" class="uml-member">+clonar(): Enemigo</text>
+
+        <!-- Implementacion -->
+        <line x1="560" y1="128" x2="560" y2="96" class="uml-dash" marker-end="url(#uml-triangle)"/>
+
+        <!-- Agregacion Registro -> Enemigo -->
+        <line x1="306" y1="180" x2="428" y2="180" class="uml-line" marker-start="url(#uml-agg)" marker-end="url(#uml-open)"/>
+        <text x="368" y="171" class="uml-label" text-anchor="middle">almacena</text>
+        <text x="412" y="197" class="uml-label">0..*</text>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note-block"><h3>Partes oficiales (GoF)</h3><p><strong>Prototipo:</strong> <code>Prototipo&lt;T&gt;</code> · <strong>Prototipo Concreto:</strong> <code>Enemigo</code> (constructor copia + <code>clonar()</code>) · <strong>Registro <em>(opcional)</em>:</strong> <code>RegistroEnemigos</code> (<code>Map</code> de moldes).</p></div>
+      <div class="note-block"><h3>Problema</h3><p>Crear instancias desde cero es costoso o repetitivo cuando ya existe un objeto configurado del cual queremos copias independientes.</p></div>
+      <div class="note-block"><h3>Pros y Contras</h3><p><strong>+</strong> Evita inicializaciones costosas; catálogo dinámico.<br><strong>-</strong> Cuidado con <em>shallow vs. deep copy</em> en atributos compuestos.</p></div>
+      <div class="note-block"><h3>SOLID en código</h3><p><strong>SRP</strong> (el objeto sabe clonarse a sí mismo), <strong>OCP</strong> (nuevos prototipos registrados sin modificar <code>RegistroEnemigos</code>).</p></div>
+      <div class="note-block"><h3>Cambio en vivo</h3><p>Agregar molde nuevo (<code>"esqueleto"</code>) o lista de armas con <em>deep copy</em>: <code>new ArrayList&lt;&gt;(otro.armas)</code>.</p></div>
+    </div>
+  </article>
+
+  <!-- ==================== 4. ADAPTER ==================== -->
+  <article id="adapter" class="card" data-cat="estructural">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge estructural">Estructural</span>
+        <h2>4. Adapter</h2>
+      </div>
+      <span class="folder-tag">Patrones-Estudio/Adapter</span>
+    </div>
+    <div class="uml-wrap">
+      <svg viewBox="0 0 780 245" width="780" height="245">
+        <!-- Termometro (interface) -->
+        <rect x="55" y="16" width="255" height="44" class="uml-head-iface"/>
+        <text x="182" y="32" class="uml-stereo">«interface»</text>
+        <text x="182" y="50" class="uml-title italic">Termometro</text>
+        <rect x="55" y="60" width="255" height="34" class="uml-box"/>
+        <text x="68" y="81" class="uml-member">+obtenerCelsius(): double</text>
+
+        <!-- SensorAdapter -->
+        <rect x="45" y="138" width="275" height="30" class="uml-head"/>
+        <text x="182" y="158" class="uml-title">SensorAdapter</text>
+        <rect x="45" y="168" width="275" height="28" class="uml-box"/>
+        <text x="57" y="186" class="uml-member">-sensor: SensorFahrenheit</text>
+        <rect x="45" y="196" width="275" height="42" class="uml-box"/>
+        <text x="57" y="213" class="uml-member">+SensorAdapter(SensorFahrenheit)</text>
+        <text x="57" y="230" class="uml-member">+obtenerCelsius(): double</text>
+
+        <!-- SensorFahrenheit -->
+        <rect x="475" y="148" width="255" height="30" class="uml-head"/>
+        <text x="602" y="168" class="uml-title">SensorFahrenheit</text>
+        <rect x="475" y="178" width="255" height="36" class="uml-box"/>
+        <text x="488" y="200" class="uml-member">+leerFahrenheit(): double</text>
+
+        <!-- Implementa -->
+        <line x1="182" y1="138" x2="182" y2="96" class="uml-dash" marker-end="url(#uml-triangle)"/>
+
+        <!-- Agregacion -->
+        <line x1="321" y1="184" x2="473" y2="184" class="uml-line" marker-start="url(#uml-agg)" marker-end="url(#uml-open)"/>
+        <text x="397" y="174" class="uml-label" text-anchor="middle">adapta</text>
+        <text x="458" y="200" class="uml-label">1</text>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note-block"><h3>Partes oficiales (GoF)</h3><p><strong>Objetivo / Target:</strong> <code>Termometro</code> (lo que espera tu sistema) · <strong>Adaptado / Adaptee:</strong> <code>SensorFahrenheit</code> (externo cerrado) · <strong>Adaptador:</strong> <code>SensorAdapter</code>.</p></div>
+      <div class="note-block"><h3>Problema</h3><p>Tu sistema espera <code>Termometro.obtenerCelsius()</code>, pero un sensor externo cerrado no implementa <code>Termometro</code> y solo devuelve Fahrenheit con <code>leerFahrenheit()</code>.</p></div>
+      <div class="note-block"><h3>Pros y Contras</h3><p><strong>+</strong> Reutiliza librerías externas/legadas sin tocarlas.<br><strong>-</strong> Agrega clases intermedias de traducción.</p></div>
+      <div class="note-block"><h3>SOLID en código</h3><p><strong>SRP</strong> (aísla la traducción de interfaz y °F→°C), <strong>OCP</strong> (nuevos adaptadores sin tocar cliente), <strong>DIP</strong> (<code>Main</code> depende de <code>Termometro</code>).</p></div>
+      <div class="note-block"><h3>Cambio en vivo</h3><p>Agregar <code>SensorKelvin</code> → crear <code>SensorKelvinAdapter implements Termometro</code> devolviendo <code>k - 273.15</code>.</p></div>
+    </div>
+  </article>
+
+  <!-- ==================== 5. PROXY ==================== -->
+  <article id="proxy" class="card" data-cat="estructural">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge estructural">Estructural</span>
+        <h2>5. Proxy</h2>
+      </div>
+      <span class="folder-tag">Patrones-Estudio/Proxy</span>
+    </div>
+    <div class="uml-wrap">
+      <svg viewBox="0 0 780 265" width="780" height="265">
+        <!-- Pago (interface) -->
+        <rect x="275" y="16" width="230" height="44" class="uml-head-iface"/>
+        <text x="390" y="32" class="uml-stereo">«interface»</text>
+        <text x="390" y="50" class="uml-title italic">Pago</text>
+        <rect x="275" y="60" width="230" height="34" class="uml-box"/>
+        <text x="292" y="81" class="uml-member">+pagar(double): void</text>
+
+        <!-- TarjetaProxy -->
+        <rect x="30" y="142" width="285" height="30" class="uml-head"/>
+        <text x="172" y="162" class="uml-title">TarjetaProxy</text>
+        <rect x="30" y="172" width="285" height="40" class="uml-box"/>
+        <text x="42" y="188" class="uml-member">-cuenta: CuentaBancaria</text>
+        <text x="42" y="205" class="uml-member">-limite: double</text>
+        <rect x="30" y="212" width="285" height="42" class="uml-box"/>
+        <text x="42" y="229" class="uml-member">~TarjetaProxy(CuentaBancaria,double)</text>
+        <text x="42" y="246" class="uml-member">+pagar(double): void</text>
+
+        <!-- CuentaBancaria -->
+        <rect x="470" y="142" width="260" height="30" class="uml-head"/>
+        <text x="600" y="162" class="uml-title">CuentaBancaria</text>
+        <rect x="470" y="172" width="260" height="28" class="uml-box"/>
+        <text x="482" y="190" class="uml-member">-saldo: double</text>
+        <rect x="470" y="200" width="260" height="42" class="uml-box"/>
+        <text x="482" y="217" class="uml-member">~CuentaBancaria(double)</text>
+        <text x="482" y="234" class="uml-member">+pagar(double): void</text>
+
+        <!-- Implementacion Pago -->
+        <polyline points="172,142 172,115 390,115 390,96" class="uml-dash" marker-end="url(#uml-triangle)"/>
+        <polyline points="600,142 600,115 390,115" class="uml-dash"/>
+
+        <!-- Agregacion Proxy -> CuentaBancaria -->
+        <line x1="316" y1="192" x2="468" y2="192" class="uml-line" marker-start="url(#uml-agg)" marker-end="url(#uml-open)"/>
+        <text x="392" y="183" class="uml-label" text-anchor="middle">controla</text>
+        <text x="453" y="208" class="uml-label">1</text>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note-block"><h3>Partes oficiales (GoF)</h3><p><strong>Sujeto / Interfaz:</strong> <code>Pago</code> · <strong>Sujeto Real:</strong> <code>CuentaBancaria</code> · <strong>Proxy:</strong> <code>TarjetaProxy</code> (misma interfaz, controla el acceso).</p></div>
+      <div class="note-block"><h3>Problema</h3><p>Controlar acceso, validar límites/permisos o retrasar carga (<em>Lazy Load</em>) antes de usar un objeto real (<code>CuentaBancaria</code>) sin modificarlo.</p></div>
+      <div class="note-block"><h3>Pros y Contras</h3><p><strong>+</strong> Control transparente para el cliente; protege al objeto real.<br><strong>-</strong> Capa extra de indirección y posible latencia.</p></div>
+      <div class="note-block"><h3>SOLID en código</h3><p><strong>SRP</strong> (reglas de límite separadas del saldo), <strong>OCP</strong> (se agrega control sin tocar <code>CuentaBancaria</code>), <strong>LSP/DIP</strong> (el cliente usa <code>Pago</code>).</p></div>
+      <div class="note-block"><h3>Cambio en vivo</h3><p>Agregar validación de PIN o log de auditoría dentro de <code>TarjetaProxy.pagar()</code> antes de delegar.</p></div>
+    </div>
+  </article>
+
+  <!-- ==================== 6. DECORATOR ==================== -->
+  <article id="decorator" class="card" data-cat="estructural">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge estructural">Estructural</span>
+        <h2>6. Decorator</h2>
+      </div>
+      <span class="folder-tag">Patrones-Estudio/Decorator</span>
+    </div>
+    <div class="uml-wrap">
+      <svg viewBox="0 0 800 320" width="800" height="320">
+        <!-- Notificador (interface) -->
+        <rect x="285" y="14" width="230" height="44" class="uml-head-iface"/>
+        <text x="400" y="30" class="uml-stereo">«interface»</text>
+        <text x="400" y="48" class="uml-title italic">Notificador</text>
+        <rect x="285" y="58" width="230" height="32" class="uml-box"/>
+        <text x="300" y="79" class="uml-member">+enviar(String): void</text>
+
+        <!-- EmailNotificador -->
+        <rect x="40" y="136" width="215" height="30" class="uml-head"/>
+        <text x="147" y="156" class="uml-title">EmailNotificador</text>
+        <rect x="40" y="166" width="215" height="34" class="uml-box"/>
+        <text x="52" y="187" class="uml-member">+enviar(String): void</text>
+
+        <!-- NotificadorDecorator (abstract) -->
+        <rect x="415" y="120" width="275" height="42" class="uml-head-abs"/>
+        <text x="552" y="135" class="uml-stereo">«abstract»</text>
+        <text x="552" y="153" class="uml-title italic">NotificadorDecorator</text>
+        <rect x="415" y="162" width="275" height="26" class="uml-box"/>
+        <text x="427" y="179" class="uml-member">#envuelto: Notificador</text>
+        <rect x="415" y="188" width="275" height="34" class="uml-box"/>
+        <text x="427" y="209" class="uml-member">+enviar(String): void</text>
+
+        <!-- ConSMS -->
+        <rect x="330" y="254" width="200" height="28" class="uml-head"/>
+        <text x="430" y="273" class="uml-title">ConSMS</text>
+        <rect x="330" y="282" width="200" height="30" class="uml-box"/>
+        <text x="342" y="301" class="uml-member">+enviar(String): void</text>
+
+        <!-- ConSlack -->
+        <rect x="565" y="254" width="200" height="28" class="uml-head"/>
+        <text x="665" y="273" class="uml-title">ConSlack</text>
+        <rect x="565" y="282" width="200" height="30" class="uml-box"/>
+        <text x="577" y="301" class="uml-member">+enviar(String): void</text>
+
+        <!-- Implementacion Notificador -->
+        <polyline points="147,136 147,108 400,108 400,92" class="uml-dash" marker-end="url(#uml-triangle)"/>
+        <polyline points="552,120 552,108 400,108" class="uml-dash"/>
+
+        <!-- Agregacion NotificadorDecorator o--> Notificador -->
+        <polyline points="691,175 742,175 742,50 517,50" class="uml-line" marker-start="url(#uml-agg)" marker-end="url(#uml-open)"/>
+        <text x="748" y="115" class="uml-label" text-anchor="start">envuelve</text>
+        <text x="530" y="43" class="uml-label">1</text>
+
+        <!-- Herencia Decoradores -->
+        <polyline points="430,254 430,236 552,236 552,224" class="uml-line" marker-end="url(#uml-triangle)"/>
+        <polyline points="665,254 665,236 552,236" class="uml-line"/>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note-block"><h3>Partes oficiales (GoF)</h3><p><strong>Componente:</strong> <code>Notificador</code> · <strong>Componente Concreto:</strong> <code>EmailNotificador</code> · <strong>Decorador Base:</strong> <code>NotificadorDecorator</code> · <strong>Decoradores Concretos:</strong> <code>ConSMS</code>, <code>ConSlack</code>.</p></div>
+      <div class="note-block"><h3>Problema</h3><p>Combinar responsabilidades opcionales (Email + SMS + Slack) en tiempo de ejecución sin explotar en subclases combinadas.</p></div>
+      <div class="note-block"><h3>Pros y Contras</h3><p><strong>+</strong> Composición flexible y apilable.<br><strong>-</strong> Muchas capas dificultan el debug y quitar un decorador del medio.</p></div>
+      <div class="note-block"><h3>SOLID en código</h3><p><strong>OCP</strong> (nuevos canales sin tocar lo existente), <strong>SRP</strong> (1 clase por canal), <strong>DIP</strong> (depende de <code>Notificador</code>).</p></div>
+      <div class="note-block"><h3>Cambio en vivo</h3><p>Agregar WhatsApp → crear <code>ConWhatsApp extends NotificadorDecorator</code> (5 líneas).</p></div>
+    </div>
+  </article>
+
+  <!-- ==================== 7. OBSERVER ==================== -->
+  <article id="observer" class="card" data-cat="comportamiento">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge comportamiento">Comportamiento</span>
+        <h2>7. Observer</h2>
+      </div>
+      <span class="folder-tag">Patrones-Estudio/Observer</span>
+    </div>
+    <div class="uml-wrap">
+      <svg viewBox="0 0 800 265" width="800" height="265">
+        <!-- EstacionClima -->
+        <rect x="20" y="24" width="275" height="30" class="uml-head"/>
+        <text x="157" y="44" class="uml-title">EstacionClima</text>
+        <rect x="20" y="54" width="275" height="44" class="uml-box"/>
+        <text x="32" y="71" class="uml-member">-observadores: List&lt;Observador&gt;</text>
+        <text x="32" y="88" class="uml-member">-temperatura: double</text>
+        <rect x="20" y="98" width="275" height="72" class="uml-box"/>
+        <text x="32" y="115" class="uml-member">+suscribir(Observador): void</text>
+        <text x="32" y="132" class="uml-member">+desuscribir(Observador): void</text>
+        <text x="32" y="149" class="uml-member">+setTemperatura(double): void</text>
+        <text x="32" y="164" class="uml-member">-notificar(): void</text>
+
+        <!-- Observador (interface) -->
+        <rect x="475" y="24" width="245" height="44" class="uml-head-iface"/>
+        <text x="597" y="40" class="uml-stereo">«interface»</text>
+        <text x="597" y="58" class="uml-title italic">Observador</text>
+        <rect x="475" y="68" width="245" height="34" class="uml-box"/>
+        <text x="488" y="89" class="uml-member">+actualizar(double): void</text>
+
+        <!-- PantallaTV -->
+        <rect x="405" y="185" width="175" height="28" class="uml-head"/>
+        <text x="492" y="204" class="uml-title">PantallaTV</text>
+        <rect x="405" y="213" width="175" height="34" class="uml-box"/>
+        <text x="415" y="234" class="uml-member">+actualizar(double)</text>
+
+        <!-- AlertaCelular -->
+        <rect x="605" y="185" width="175" height="28" class="uml-head"/>
+        <text x="692" y="204" class="uml-title">AlertaCelular</text>
+        <rect x="605" y="213" width="175" height="34" class="uml-box"/>
+        <text x="615" y="234" class="uml-member">+actualizar(double)</text>
+
+        <!-- Agregacion EstacionClima o--> Observador -->
+        <line x1="296" y1="68" x2="473" y2="68" class="uml-line" marker-start="url(#uml-agg)" marker-end="url(#uml-open)"/>
+        <text x="385" y="58" class="uml-label" text-anchor="middle">notifica</text>
+        <text x="454" y="84" class="uml-label">0..*</text>
+
+        <!-- Implementacion -->
+        <polyline points="492,185 492,145 597,145 597,104" class="uml-dash" marker-end="url(#uml-triangle)"/>
+        <polyline points="692,185 692,145 597,145" class="uml-dash"/>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note-block"><h3>Partes oficiales (GoF)</h3><p><strong>Sujeto / Publicador:</strong> <code>EstacionClima</code> · <strong>Observador (interfaz):</strong> <code>Observador</code> · <strong>Observadores Concretos:</strong> <code>PantallaTV</code>, <code>AlertaCelular</code>.</p></div>
+      <div class="note-block"><h3>Problema</h3><p>Notificar automáticamente cambios de estado <strong>1 a muchos</strong> sin acoplar fuerte al emisor ni hacer <em>polling</em>.</p></div>
+      <div class="note-block"><h3>Pros y Contras</h3><p><strong>+</strong> Bajo acoplamiento; suscripción dinámica.<br><strong>-</strong> Orden de aviso no garantizado; posibles <em>memory leaks</em> si no se desuscriben.</p></div>
+      <div class="note-block"><h3>SOLID en código</h3><p><strong>OCP</strong> (nuevos suscriptores sin tocar <code>EstacionClima</code>), <strong>DIP</strong> (depende de <code>Observador</code>), <strong>ISP</strong> (interfaz mínima).</p></div>
+      <div class="note-block"><h3>Cambio en vivo</h3><p>Agregar un observador nuevo (<code>RegistroLog</code>) o agregar <code>humedad</code> a <code>actualizar(temp, humedad)</code>.</p></div>
+    </div>
+  </article>
+
+  <!-- ==================== 8. STRATEGY ==================== -->
+  <article id="strategy" class="card" data-cat="comportamiento">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge comportamiento">Comportamiento</span>
+        <h2>8. Strategy</h2>
+      </div>
+      <span class="folder-tag">Patrones-Estudio/Strategy</span>
+    </div>
+    <div class="uml-wrap">
+      <svg viewBox="0 0 800 255" width="800" height="255">
+        <!-- NavegadorGPS -->
+        <rect x="20" y="24" width="270" height="30" class="uml-head"/>
+        <text x="155" y="44" class="uml-title">NavegadorGPS</text>
+        <rect x="20" y="54" width="270" height="28" class="uml-box"/>
+        <text x="32" y="72" class="uml-member">-estrategia: EstrategiaRuta</text>
+        <rect x="20" y="82" width="270" height="46" class="uml-box"/>
+        <text x="32" y="100" class="uml-member">+setEstrategia(EstrategiaRuta)</text>
+        <text x="32" y="118" class="uml-member">+ir(String, String): void</text>
+
+        <!-- EstrategiaRuta (interface) -->
+        <rect x="465" y="24" width="265" height="44" class="uml-head-iface"/>
+        <text x="597" y="40" class="uml-stereo">«interface»</text>
+        <text x="597" y="58" class="uml-title italic">EstrategiaRuta</text>
+        <rect x="465" y="68" width="265" height="34" class="uml-box"/>
+        <text x="477" y="89" class="uml-member">+calcularRuta(String,String)</text>
+
+        <!-- RutaAuto -->
+        <rect x="405" y="176" width="180" height="28" class="uml-head"/>
+        <text x="495" y="195" class="uml-title">RutaAuto</text>
+        <rect x="405" y="204" width="180" height="34" class="uml-box"/>
+        <text x="415" y="225" class="uml-member">+calcularRuta(...)</text>
+
+        <!-- RutaPie -->
+        <rect x="605" y="176" width="180" height="28" class="uml-head"/>
+        <text x="695" y="195" class="uml-title">RutaPie</text>
+        <rect x="605" y="204" width="180" height="34" class="uml-box"/>
+        <text x="615" y="225" class="uml-member">+calcularRuta(...)</text>
+
+        <!-- Agregacion -->
+        <line x1="291" y1="68" x2="463" y2="68" class="uml-line" marker-start="url(#uml-agg)" marker-end="url(#uml-open)"/>
+        <text x="377" y="58" class="uml-label" text-anchor="middle">usa</text>
+        <text x="448" y="84" class="uml-label">1</text>
+
+        <!-- Implementacion -->
+        <polyline points="495,176 495,140 597,140 597,104" class="uml-dash" marker-end="url(#uml-triangle)"/>
+        <polyline points="695,176 695,140 597,140" class="uml-dash"/>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note-block"><h3>Partes oficiales (GoF)</h3><p><strong>Contexto:</strong> <code>NavegadorGPS</code> · <strong>Estrategia (interfaz):</strong> <code>EstrategiaRuta</code> · <strong>Estrategias Concretas:</strong> <code>RutaAuto</code>, <code>RutaPie</code>.</p></div>
+      <div class="note-block"><h3>Problema</h3><p>Eliminar <code>if/switch</code> gigantes eligiendo entre distintos algoritmos intercambiables dentro de un contexto.</p></div>
+      <div class="note-block"><h3>Pros y Contras</h3><p><strong>+</strong> Cambia algoritmo en ejecución; cada variante aislada.<br><strong>-</strong> El cliente debe conocer qué estrategia elegir.</p></div>
+      <div class="note-block"><h3>SOLID en código</h3><p><strong>OCP</strong> (nuevas estrategias sin tocar <code>NavegadorGPS</code>), <strong>DIP</strong> (depende de <code>EstrategiaRuta</code>), <strong>LSP</strong> (todas intercambiables).</p></div>
+      <div class="note-block"><h3>Cambio en vivo</h3><p>Agregar ruta en bici → crear <code>RutaBici implements EstrategiaRuta</code> (5 líneas).</p></div>
+    </div>
+  </article>
+
+  <!-- ==================== 9. STATE ==================== -->
+  <article id="state" class="card" data-cat="comportamiento">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge comportamiento">Comportamiento</span>
+        <h2>9. State</h2>
+      </div>
+      <span class="folder-tag">Patrones-Estudio/State</span>
+    </div>
+    <div class="uml-wrap">
+      <svg viewBox="0 0 820 265" width="820" height="265">
+        <!-- Documento -->
+        <rect x="18" y="24" width="255" height="30" class="uml-head"/>
+        <text x="145" y="44" class="uml-title">Documento</text>
+        <rect x="18" y="54" width="255" height="28" class="uml-box"/>
+        <text x="30" y="72" class="uml-member">-estado: EstadoDocumento</text>
+        <rect x="18" y="82" width="255" height="46" class="uml-box"/>
+        <text x="30" y="100" class="uml-member">+setEstado(EstadoDocumento)</text>
+        <text x="30" y="118" class="uml-member">+publicar(): void</text>
+
+        <!-- EstadoDocumento (interface) -->
+        <rect x="445" y="24" width="265" height="44" class="uml-head-iface"/>
+        <text x="577" y="40" class="uml-stereo">«interface»</text>
+        <text x="577" y="58" class="uml-title italic">EstadoDocumento</text>
+        <rect x="445" y="68" width="265" height="34" class="uml-box"/>
+        <text x="458" y="89" class="uml-member">+publicar(Documento): void</text>
+
+        <!-- Borrador -->
+        <rect x="310" y="182" width="160" height="28" class="uml-head"/>
+        <text x="390" y="201" class="uml-title">Borrador</text>
+        <rect x="310" y="210" width="160" height="34" class="uml-box"/>
+        <text x="320" y="231" class="uml-member">+publicar(Doc)</text>
+
+        <!-- Revision -->
+        <rect x="495" y="182" width="160" height="28" class="uml-head"/>
+        <text x="575" y="201" class="uml-title">Revision</text>
+        <rect x="495" y="210" width="160" height="34" class="uml-box"/>
+        <text x="505" y="231" class="uml-member">+publicar(Doc)</text>
+
+        <!-- Publicado -->
+        <rect x="678" y="182" width="132" height="28" class="uml-head"/>
+        <text x="744" y="201" class="uml-title">Publicado</text>
+        <rect x="678" y="210" width="132" height="34" class="uml-box"/>
+        <text x="687" y="231" class="uml-member">+publicar(Doc)</text>
+
+        <!-- Agregacion -->
+        <line x1="274" y1="68" x2="443" y2="68" class="uml-line" marker-start="url(#uml-agg)" marker-end="url(#uml-open)"/>
+        <text x="358" y="58" class="uml-label" text-anchor="middle">delega</text>
+        <text x="428" y="84" class="uml-label">1</text>
+
+        <!-- Implementacion -->
+        <polyline points="390,182 390,145 577,145 577,104" class="uml-dash" marker-end="url(#uml-triangle)"/>
+        <line x1="575" y1="182" x2="575" y2="145" class="uml-dash"/>
+        <polyline points="744,182 744,145 577,145" class="uml-dash"/>
+      </svg>
+    </div>
+    <div class="notes">
+      <div class="note-block"><h3>Partes oficiales (GoF)</h3><p><strong>Contexto:</strong> <code>Documento</code> · <strong>Estado (interfaz):</strong> <code>EstadoDocumento</code> · <strong>Estados Concretos:</strong> <code>Borrador</code>, <code>Revision</code>, <code>Publicado</code>.</p></div>
+      <div class="note-block"><h3>Problema</h3><p>Eliminar máquinas de estado con <code>if/switch (estado)</code> cuando un objeto cambia su comportamiento y transiciones según su estado interno.</p></div>
+      <div class="note-block"><h3>Pros y Contras</h3><p><strong>+</strong> Encapsula lógica y transición de cada estado.<br><strong>-</strong> Excesivo para pocos estados; los estados conocen al estado siguiente.</p></div>
+      <div class="note-block"><h3>SOLID en código</h3><p><strong>SRP</strong> (cada estado tiene su clase), <strong>OCP</strong> (nuevos estados sin condicionales en <code>Documento</code>), <strong>DIP</strong> (depende de <code>EstadoDocumento</code>).</p></div>
+      <div class="note-block"><h3>Cambio en vivo</h3><p>Agregar <code>Archivado implements EstadoDocumento</code> o un método <code>rechazar(Documento)</code> que vuelva a <code>Borrador</code>.</p></div>
+    </div>
+  </article>
+</main>
+
+<script>
+  function filterCat(cat, btn) {
+    document.querySelectorAll('.controls .btn:not(.btn-mode)').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.card').forEach(card => {
+      card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+    });
+  }
+  function toggleExamMode() {
+    const on = document.body.classList.toggle('exam-mode');
+    const btn = document.getElementById('modeBtn');
+    btn.classList.toggle('exam-on', on);
+    btn.textContent = on ? 'Salir de Modo Examen' : 'Modo Examen (Solo UML)';
+  }
+</script>
+</body>
+</html>
